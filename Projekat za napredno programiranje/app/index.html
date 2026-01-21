@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="sr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>💱 Kalkulator</title>
+    <link rel="stylesheet" href="style.css" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns@3.0.0/dist/chartjs-adapter-date-fns.bundle.min.js"></script>
+    <style>
+      body {
+        background: url("https://images.unsplash.com/photo-1451187580459-43490279c0fa?q=80&w=1172&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D")
+          no-repeat center/cover fixed;
+      }
+    </style>
+    <link
+      href="https://fonts.googleapis.com/css?family=Poppins"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div class="container">
+      <header class="header">
+        <h>💱 Kalkulator vrijednosti</h>
+      </header>
+
+      <!-- Tab navigacija-->
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="tab-converter">
+          🔄 Konvertor
+        </button>
+        <button class="tab-btn" data-tab="tab-portfolio">💼 Portfolio</button>
+        <button class="tab-btn" data-tab="tab-crypto">🪙 Kripto</button>
+        <button class="tab-btn" data-tab="tab-alerts">⏰ Obavještenja</button>
+      </div>
+
+      <!-- Tab 1 Konvertor valuta -->
+      <div id="tab-converter" class="tab-content active">
+        <section class="kalkulator">
+          <h2>Konvertor valuta</h2>
+          <div class="konvertor-box">
+            <div class="input-group">
+              <label>Iznos:</label>
+              <input type="number" id="iznos" value="100" min="0" step="0.01" />
+            </div>
+
+            <div class="input-group">
+              <label>Od:</label>
+              <select id="od-valute">
+                <option value="EUR" selected>EUR (Euro)</option>
+              </select>
+            </div>
+            <div class="arrow">→</div>
+            <div class="input-group">
+              <label>U:</label>
+              <select id="u-valutu">
+                <option value="USD">USD (Američki dolar)</option>
+              </select>
+            </div>
+
+            <div class="rezultat">
+              <p id="rezultat-tekst">Konvertovanje</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="trendovi">
+          <h2>📈 Trendovi (Posljednjih 7 dana)</h2>
+          <div class="trendovi-grid" id="trendovi-container">
+            <p>Učitavanje...</p>
+          </div>
+        </section>
+
+        <section class="grafik-sekcija">
+          <h2>📊 Grafik vrijednosti</h2>
+          <div class="grafik-wrapper">
+            <canvas id="chart"></canvas>
+          </div>
+        </section>
+      </div>
+
+      <!-- Tab 2: Portfolio -->
+      <div id="tab-portfolio" class="tab-content">
+        <section class="portfolio-section">
+          <h2>💼 Moj portfolio</h2>
+          <div class="portfolio-add">
+            <h3>Dodaj valutu</h3>
+            <div class="portfolio-form">
+              <select id="portfolio-currency">
+                <option value="USD">USD</option>
+                <option value="EUR">EUR</option>
+                <option value="GBP">GBP</option>
+                <option value="CHF">CHF</option>
+                <option value="JPY">JPY</option>
+              </select>
+              <input
+                type="number"
+                id="portfolio-amount"
+                placeholder="1000"
+                min="0"
+                step="0.01"
+              />
+              <button class="btn-add" onclick="dodajUPortfolio()">
+                ➕ Dodaj
+              </button>
+            </div>
+          </div>
+
+          <div class="portfolio-list">
+            <h3>Trenutna imanja:</h3>
+            <table class="portfolio-table">
+              <thead>
+                <tr>
+                  <th>Valuta</th>
+                  <th>Iznos</th>
+                  <th>Vrijednost u EUR</th>
+                  <th>Akcija</th>
+                </tr>
+              </thead>
+              <tbody id="portfolio-tbody">
+                <tr>
+                  <td colspan="4" style="text-align: center; color: #999">
+                    Portfolio je prazan
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="portfolio-total">
+            <h3>Ukupna vrijednost:</h3>
+            <div class="total-value" id="total-value">0.00 EUR</div>
+          </div>
+
+          <div class="portfolio-chart-section">
+            <h3>Vrijednost portfolia (30 dana)</h3>
+            <div class="grafik-wrapper">
+              <canvas id="portfolioChart"></canvas>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- TAB 3: Kripto valute -->
+      <div id="tab-crypto" class="tab-content">
+        <section class="crypto-section">
+          <h2>🪙 Kripto valute</h2>
+          <div class="crypto-grid" id="crypto-grid">
+            <p style="text-align: center; color: #666">
+              Učitavanje kripto podataka...
+            </p>
+          </div>
+
+          <div class="crypto-chart-section">
+            <h3>Kripto trendovi (7 dana)</h3>
+            <div class="grafik-wrapper">
+              <canvas id="cryptoChart"></canvas>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Tab 4: Obavještenja -->
+      <div id="tab-alerts" class="tab-content">
+        <section class="alerts-section">
+          <h2>⏰ Postavi obavještenja</h2>
+          <div class="alert-form-wrapper">
+            <div class="alert-form">
+              <select id="alert-currency">
+                <option value="USD">USD</option>
+                <option value="EUR">EUR</option>
+                <option value="GBP">GBP</option>
+                <option value="CHF">CHF</option>
+                <option value="JPY">JPY</option>
+              </select>
+              <select id="alert-condition">
+                <option value="above">Iznad</option>
+                <option value="below">Ispod</option>
+              </select>
+              <input
+                type="number"
+                id="alert-target"
+                placeholder="1.20"
+                step="0.01"
+              />
+              <button class="btn-add" onclick="kreirajAlert()">
+                🔔 Kreiraj obavještenja
+              </button>
+            </div>
+          </div>
+
+          <div class="alerts-list">
+            <h3>Aktivna obavještenja:</h3>
+            <div id="alerts-container">
+              <p class="empty-state">Nema aktivnih obavještenja</p>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <footer class="footer">
+        <p>
+          © 2026 Kalkulator vrijednosti | Podaci zadnji put ažurirani:
+          <span id="datum-azuriranja">--</span>
+        </p>
+      </footer>
+    </div>
+    <!-- AI chatbot -->
+    <div class="chatbot-widget" id="chatbot-widget">
+      <div class="chatbot-header" onclick="toggleChatbot()">
+        <span>🤖 AI Chatbot</span>
+        <span class="chatbot-toggle" id="chatbot-toggle">▼</span>
+      </div>
+      <div class="chatbot-body collapsed" id="chatbot-body">
+        <div class="chat-messages" id="chat-messages">
+          <div class="chat-message bot">
+            👋 Pitaj me za analizu valuta ili savjete o portfoliju!
+          </div>
+        </div>
+        <div class="chat-input-container">
+          <input
+            type="text"
+            id="chat-input"
+            placeholder="Napiši poruku..."
+            onkeypress="handleChatEnter(event)"
+          />
+          <button onclick="posaljiPoruku()">📤</button>
+        </div>
+      </div>
+    </div>
+    <!-- Skripte -->
+    <script src="script.js"></script>
+    <script src="portfolio.js"></script>
+    <script src="crypto.js"></script>
+    <script src="alerts.js"></script>
+    <script src="chatbot.js"></script>
+  </body>
+</html>
